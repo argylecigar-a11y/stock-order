@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StockOrder — Store Ordering System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F6F2;
+    --surface: #FFFFFF;
+    --surface2: #F0EEE8;
+    --border: #E2DDD5;
+    --border2: #C8C3B8;
+    --text: #1A1916;
+    --text2: #6B6760;
+    --text3: #9E9A93;
+    --accent: #2D5BE3;
+    --accent-light: #EEF2FD;
+    --accent-text: #1A3A9E;
+    --green: #1A7A4A;
+    --green-light: #E6F5ED;
+    --red: #C0392B;
+    --red-light: #FBEAE9;
+    --amber: #8B5A00;
+    --amber-light: #FEF6E4;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+    --r: 10px;
+    --r-sm: 6px;
+    --r-lg: 16px;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* NAV */
+  nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+    margin-right: auto;
+  }
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .nav-btn:hover { background: var(--surface2); border-color: var(--border2); }
+  .nav-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .nav-btn svg { width: 15px; height: 15px; }
+
+  /* MAIN LAYOUT */
+  main { max-width: 1100px; margin: 0 auto; padding: 28px 24px; }
+
+  /* PAGE TITLES */
+  .page-header { margin-bottom: 24px; }
+  .page-title { font-family: var(--font-display); font-size: 26px; font-weight: 800; color: var(--text); letter-spacing: -0.5px; }
+  .page-sub { color: var(--text2); margin-top: 4px; font-size: 13px; }
+
+  /* CARDS */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--shadow); }
+  .card-body { padding: 20px; }
+
+  /* STORE GRID */
+  .store-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  .store-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: var(--shadow);
+  }
+  .store-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .store-icon {
+    width: 44px; height: 44px;
+    background: var(--accent-light);
+    border-radius: var(--r);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 12px;
+    font-size: 20px;
+  }
+  .store-name { font-family: var(--font-display); font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .store-meta { color: var(--text2); font-size: 12px; }
+  .store-add-card {
+    background: var(--surface2);
+    border: 1.5px dashed var(--border2);
+    border-radius: var(--r-lg);
+    padding: 20px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--text2);
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s;
+    min-height: 110px;
+  }
+  .store-add-card:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+
+  /* BREADCRUMB */
+  .breadcrumb {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; color: var(--text2);
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .breadcrumb a { color: var(--accent); cursor: pointer; text-decoration: none; }
+  .breadcrumb a:hover { text-decoration: underline; }
+  .breadcrumb-sep { color: var(--border2); }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px;
+    border-radius: var(--r-sm);
+    border: 1px solid transparent;
+    font-family: var(--font-body);
+    font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #2448C0; }
+  .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
+  .btn-secondary:hover { background: var(--surface2); border-color: var(--border2); }
+  .btn-danger { background: var(--red-light); color: var(--red); border-color: #f5c6c3; }
+  .btn-danger:hover { background: #f5c6c3; }
+  .btn-ghost { background: transparent; color: var(--text2); padding: 6px 8px; }
+  .btn-ghost:hover { background: var(--surface2); color: var(--text); }
+  .btn-green { background: var(--green-light); color: var(--green); border-color: #a8dfc0; }
+  .btn-green:hover { background: #a8dfc0; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  /* DEPT TABS */
+  .dept-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .dept-tab {
+    padding: 7px 14px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all 0.15s;
+    color: var(--text2);
+  }
+  .dept-tab:hover { border-color: var(--accent); color: var(--accent); }
+  .dept-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* PRODUCT TABLE */
+  .product-section { margin-bottom: 20px; }
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 16px;
+    background: var(--surface2);
+    border-radius: var(--r-sm);
+    margin-bottom: 2px;
+    cursor: pointer;
+  }
+  .section-title { font-weight: 600; font-size: 13px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .section-badge {
+    background: var(--accent-light); color: var(--accent-text);
+    font-size: 11px; font-weight: 600;
+    padding: 2px 8px; border-radius: 100px;
+  }
+  .product-table { width: 100%; border-collapse: collapse; }
+  .product-table th {
+    text-align: left; padding: 8px 12px;
+    font-size: 11px; font-weight: 600;
+    color: var(--text3); text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border);
+  }
+  .product-table td { padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .product-table tr:last-child td { border-bottom: none; }
+  .product-table tr:hover td { background: var(--surface2); }
+
+  /* INPUTS */
+  input[type="text"], input[type="number"], select, textarea {
+    font-family: var(--font-body);
+    font-size: 13px;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    color: var(--text);
+    width: 100%;
+    transition: border-color 0.15s;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(45,91,227,0.1); }
+  input[type="number"] { width: 72px; text-align: center; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.35);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 200;
+    padding: 20px;
+  }
+  .modal {
+    background: var(--surface);
+    border-radius: var(--r-lg);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    width: 100%; max-width: 480px;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+  .modal-header {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-title { font-family: var(--font-display); font-weight: 700; font-size: 17px; }
+  .modal-body { padding: 20px; }
+  .modal-footer { padding: 16px 20px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; }
+  .form-group { margin-bottom: 14px; }
+  .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* BADGE */
+  .badge {
+    display: inline-flex; align-items: center;
+    padding: 2px 8px; border-radius: 100px;
+    font-size: 11px; font-weight: 600;
+  }
+  .badge-blue { background: var(--accent-light); color: var(--accent-text); }
+  .badge-green { background: var(--green-light); color: var(--green); }
+  .badge-amber { background: var(--amber-light); color: var(--amber); }
+  .badge-red { background: var(--red-light); color: var(--red); }
+
+  /* PURCHASE MANAGER VIEW */
+  .pm-filters {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 20px; align-items: center;
+  }
+  .pm-table { width: 100%; border-collapse: collapse; }
+  .pm-table th {
+    text-align: left; padding: 10px 14px;
+    font-size: 11px; font-weight: 600;
+    color: var(--text3); text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 56px;
+  }
+  .pm-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .pm-table tr.purchased td { opacity: 0.45; text-decoration: line-through; }
+  .pm-table tr.purchased td:first-child { text-decoration: none; }
+  .pm-dept-row td {
+    background: var(--surface2);
+    font-weight: 600; font-size: 12px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--text2); padding: 8px 14px;
+  }
+  .qty-need { font-weight: 700; color: var(--accent); font-size: 15px; }
+  .qty-stock { color: var(--text2); }
+  .checkbox-wrap { cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .custom-cb {
+    width: 18px; height: 18px; border-radius: 4px;
+    border: 1.5px solid var(--border2);
+    background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+  .custom-cb.checked { background: var(--green); border-color: var(--green); }
+  .custom-cb.checked::after { content: ''; display: block; width: 5px; height: 9px; border: 2px solid white; border-top: none; border-left: none; transform: rotate(45deg) translate(-1px,-2px); }
+
+  /* EMPTY STATES */
+  .empty { text-align: center; padding: 48px 20px; color: var(--text3); }
+  .empty svg { opacity: 0.3; margin-bottom: 12px; }
+  .empty p { font-size: 14px; }
+
+  /* SEARCH */
+  .search-wrap { position: relative; }
+  .search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text3); width: 14px; height: 14px; }
+  .search-wrap input { padding-left: 32px; width: 220px; }
+
+  /* CHIPS (variant tags) */
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 100px; padding: 2px 8px;
+    font-size: 12px; color: var(--text2);
+  }
+  .chip-del { cursor: pointer; opacity: 0.5; }
+  .chip-del:hover { opacity: 1; color: var(--red); }
+
+  /* TOAST */
+  .toast-container { position: fixed; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 8px; z-index: 500; }
+  .toast {
+    background: var(--text);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: var(--r);
+    font-size: 13px;
+    box-shadow: var(--shadow-md);
+    animation: toastIn 0.2s ease;
+  }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* PAGE TRANSITIONS */
+  .page { animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* RESPONSIVE */
+  @media (max-width: 640px) {
+    main { padding: 16px; }
+    .form-row { grid-template-columns: 1fr; }
+    .search-wrap input { width: 160px; }
+  }
+
+  /* SECTION COLLAPSE */
+  .section-body { overflow: hidden; transition: max-height 0.2s ease; }
+
+  /* INLINE EDIT */
+  .editable { cursor: pointer; border-radius: 3px; padding: 1px 3px; }
+  .editable:hover { background: var(--surface2); }
+
+  /* ORDER STATUS BAR */
+  .order-status {
+    background: var(--accent-light);
+    border: 1px solid #c3d3f7;
+    border-radius: var(--r);
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 10px;
+  }
+  .order-status-info { font-size: 13px; color: var(--accent-text); font-weight: 500; }
+
+  /* SPLIT PANE for store details */
+  .split { display: grid; grid-template-columns: 220px 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 700px) { .split { grid-template-columns: 1fr; } }
+  .sidebar-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; }
+  .sidebar-item {
+    padding: 10px 14px;
+    cursor: pointer;
+    font-size: 13px; font-weight: 500;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    transition: background 0.12s;
+  }
+  .sidebar-item:last-child { border-bottom: none; }
+  .sidebar-item:hover { background: var(--surface2); }
+  .sidebar-item.active { background: var(--accent-light); color: var(--accent); }
+  .sidebar-add { padding: 8px 14px; font-size: 12px; font-weight: 600; color: var(--accent); cursor: pointer; display: flex; align-items: center; gap: 5px; }
+  .sidebar-add:hover { background: var(--accent-light); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">StockOrder</div>
+  <button class="nav-btn" id="nav-stores" onclick="showPage('stores')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    Stores
+  </button>
+  <button class="nav-btn" id="nav-pm" onclick="showPage('pm')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    Purchase Manager
+  </button>
+</nav>
+
+<main id="app"></main>
+
+<div class="toast-container" id="toasts"></div>
+
+<script>
+// ============================================================
+// STATE MANAGEMENT
+// ============================================================
+const STORE_KEY = 'stockorder_v2';
+
+function loadData() {
+  try {
+    const d = localStorage.getItem(STORE_KEY);
+    if (d) return JSON.parse(d);
+  } catch(e) {}
+  return defaultData();
+}
+
+function defaultData() {
+  return {
+    stores: [
+      {
+        id: 's1',
+        name: 'Main Street Store',
+        icon: '🏪',
+        departments: [
+          {
+            id: 'd1', name: 'Beverages',
+            brands: [
+              {
+                id: 'b1', name: 'Coca-Cola',
+                products: [
+                  { id: 'p1', name: 'Coke', variants: ['330ml Can', '500ml Bottle', '2L Bottle'] },
+                  { id: 'p2', name: 'Diet Coke', variants: ['330ml Can', '500ml Bottle'] }
+                ]
+              },
+              {
+                id: 'b2', name: 'Pepsi',
+                products: [
+                  { id: 'p3', name: 'Pepsi', variants: ['330ml Can', '500ml Bottle'] }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'd2', name: 'Snacks',
+            brands: [
+              {
+                id: 'b3', name: "Lay's",
+                products: [
+                  { id: 'p4', name: 'Chips', variants: ['Classic', 'BBQ', 'Sour Cream', 'Salt & Vinegar'] }
+                ]
+              }
+            ]
+          }
+        ],
+        orders: []
+      }
+    ]
+  };
+}
+
+let DB = loadData();
+let currentPage = 'stores';
+let currentStoreId = null;
+let currentOrderId = null;
+let pmChecked = {};
+
+function save() {
+  localStorage.setItem(STORE_KEY, JSON.stringify(DB));
+}
+
+function uid() {
+  return Math.random().toString(36).substr(2,9);
+}
+
+function getStore(id) { return DB.stores.find(s => s.id === id); }
+function getDept(store, id) { return store.departments.find(d => d.id === id); }
+function getBrand(dept, id) { return dept.brands.find(b => b.id === id); }
+function getOrder(store, id) { return store.orders.find(o => o.id === id); }
+
+// ============================================================
+// TOAST
+// ============================================================
+function toast(msg) {
+  const c = document.getElementById('toasts');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  c.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showPage(page, storeId, orderId) {
+  currentPage = page;
+  if (storeId !== undefined) currentStoreId = storeId;
+  if (orderId !== undefined) currentOrderId = orderId;
+  document.getElementById('nav-stores').classList.toggle('active', page === 'stores' || page === 'store' || page === 'order');
+  document.getElementById('nav-pm').classList.toggle('active', page === 'pm');
+  render();
+}
+
+function render() {
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+  const div = document.createElement('div');
+  div.className = 'page';
+  if (currentPage === 'stores') div.innerHTML = pageStores();
+  else if (currentPage === 'store') div.innerHTML = pageStore();
+  else if (currentPage === 'order') div.innerHTML = pageOrder();
+  else if (currentPage === 'pm') div.innerHTML = pagePM();
+  app.appendChild(div);
+  attachHandlers();
+}
+
+// ============================================================
+// SVG ICONS
+// ============================================================
+const icons = {
+  plus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+  trash: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>`,
+  edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`,
+  close: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+  chevron: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>`,
+  store: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
+  order: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>`,
+  check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`,
+  search: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+  filter: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>`,
+};
+
+// ============================================================
+// PAGE: STORES
+// ============================================================
+function pageStores() {
+  const storeCards = DB.stores.map(s => `
+    <div class="store-card" onclick="showPage('store','${s.id}')">
+      <div class="store-icon">${s.icon}</div>
+      <div class="store-name">${s.name}</div>
+      <div class="store-meta">${s.departments.length} dept${s.departments.length!==1?'s':''} &bull; ${s.orders.length} order${s.orders.length!==1?'s':''}</div>
+    </div>
+  `).join('');
+
+  return `
+    <div class="page-header">
+      <div class="page-title">Your Stores</div>
+      <div class="page-sub">Select a store to manage inventory or create an order.</div>
+    </div>
+    <div class="store-grid">
+      ${storeCards}
+      <div class="store-add-card" onclick="openModal('addStore')">
+        ${icons.plus}
+        <span>Add New Store</span>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================
+// PAGE: STORE DETAIL
+// ============================================================
+function pageStore() {
+  const store = getStore(currentStoreId);
+  if (!store) return '<p>Store not found.</p>';
+
+  const deptList = store.departments.map(d => `
+    <div class="sidebar-item ${d.id === activeDeptId ? 'active' : ''}" onclick="activeDeptId='${d.id}';render()">
+      <span>${d.name}</span>
+      <span onclick="event.stopPropagation();openModal('editDept','${d.id}')">${icons.edit}</span>
+    </div>
+  `).join('');
+
+  const dept = store.departments.find(d => d.id === activeDeptId) || store.departments[0];
+  activeDeptId = dept ? dept.id : null;
+
+  const brandContent = dept ? dept.brands.map(brand => `
+    <div class="product-section">
+      <div class="section-header">
+        <div class="section-title">
+          ${icons.chevron}
+          ${brand.name}
+          <span class="section-badge">${brand.products.length} products</span>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation();openModal('addProduct','${dept.id}','${brand.id}')">
+            ${icons.plus} Product
+          </button>
+          <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openModal('editBrand','${dept.id}','${brand.id}')">${icons.edit}</button>
+          <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();deleteBrand('${dept.id}','${brand.id}')">${icons.trash}</button>
+        </div>
+      </div>
+      <div class="card">
+        <table class="product-table">
+          <thead>
+            <tr>
+              <th>Product Name</th>
+              <th>Variants / Flavors</th>
+              <th style="width:80px;text-align:right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${brand.products.map(p => `
+              <tr>
+                <td><strong>${p.name}</strong></td>
+                <td>${p.variants.map(v => `<span class="chip">${v}</span>`).join(' ')}</td>
+                <td style="text-align:right">
+                  <button class="btn btn-ghost btn-sm" onclick="openModal('editProduct','${dept.id}','${brand.id}','${p.id}')" title="Edit">${icons.edit}</button>
+                  <button class="btn btn-ghost btn-sm" onclick="deleteProduct('${dept.id}','${brand.id}','${p.id}')" title="Delete">${icons.trash}</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `).join('') : '' ;
+
+  const orderRows = store.orders.filter(o => o.status !== 'draft' || true).slice(-5).reverse().map(o => `
+    <tr>
+      <td><strong>${o.name}</strong></td>
+      <td><span class="badge badge-blue">${o.status || 'draft'}</span></td>
+      <td>${new Date(o.created).toLocaleDateString()}</td>
+      <td><button class="btn btn-secondary btn-sm" onclick="showPage('order','${store.id}','${o.id}')">Open</button></td>
+    </tr>
+  `).join('') || '<tr><td colspan="4" style="text-align:center;padding:20px;color:var(--text3)">No orders yet</td></tr>';
+
+  return `
+    <div class="breadcrumb">
+      <a onclick="showPage('stores')">Stores</a>
+      <span class="breadcrumb-sep">/</span>
+      <span>${store.name}</span>
+    </div>
+    <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+      <div>
+        <div class="page-title">${store.icon} ${store.name}</div>
+        <div class="page-sub">Manage inventory and orders</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-secondary" onclick="openModal('editStore')">
+          ${icons.edit} Edit Store
+        </button>
+        <button class="btn btn-primary" onclick="createOrder()">
+          ${icons.plus} New Order
+        </button>
+      </div>
+    </div>
+
+    <!-- Inventory Section -->
+    <div style="font-family:var(--font-display);font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:12px">Inventory</div>
+    <div class="split" style="margin-bottom:32px">
+      <div>
+        <div class="sidebar-card">
+          ${deptList}
+          <div class="sidebar-add" onclick="openModal('addDept')">
+            ${icons.plus} Add Department
+          </div>
+        </div>
+      </div>
+      <div>
+        ${dept ? `
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+            <div style="font-size:16px;font-weight:700">${dept.name}</div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-secondary btn-sm" onclick="openModal('addBrand','${dept.id}')">
+                ${icons.plus} Add Brand
+              </button>
+              <button class="btn btn-danger btn-sm" onclick="deleteDept('${dept.id}')">
+                ${icons.trash} Delete Dept
+              </button>
+            </div>
+          </div>
+          ${dept.brands.length === 0 ? `<div class="empty"><p>No brands yet. Add one above.</p></div>` : brandContent}
+        ` : `<div class="empty"><p>No departments yet. Add one from the sidebar.</p></div>`}
+      </div>
+    </div>
+
+    <!-- Orders Section -->
+    <div style="font-family:var(--font-display);font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:12px">Recent Orders</div>
+    <div class="card">
+      <table class="product-table">
+        <thead><tr><th>Order Name</th><th>Status</th><th>Date</th><th></th></tr></thead>
+        <tbody>${orderRows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+let activeDeptId = null;
+
+// ============================================================
+// PAGE: ORDER
+// ============================================================
+let orderActiveDept = null;
+
+function pageOrder() {
+  const store = getStore(currentStoreId);
+  const order = getOrder(store, currentOrderId);
+  if (!store || !order) return '<p>Order not found.</p>';
+
+  orderActiveDept = orderActiveDept || (store.departments[0] ? store.departments[0].id : null);
+  const dept = store.departments.find(d => d.id === orderActiveDept);
+
+  const deptTabs = store.departments.map(d => `
+    <div class="dept-tab ${d.id === orderActiveDept ? 'active' : ''}" onclick="orderActiveDept='${d.id}';render()">
+      ${d.name}
+    </div>
+  `).join('');
+
+  // Build product rows for current dept
+  let productRows = '';
+  if (dept) {
+    dept.brands.forEach(brand => {
+      brand.products.forEach(p => {
+        p.variants.forEach(v => {
+          const key = `${brand.id}_${p.id}_${v}`;
+          const item = order.items.find(i => i.key === key) || {};
+          productRows += `
+            <tr>
+              <td><span class="badge badge-blue">${brand.name}</span></td>
+              <td><strong>${p.name}</strong></td>
+              <td>${v}</td>
+              <td>
+                <input type="number" min="0" value="${item.inStock || 0}"
+                  onchange="updateOrderItem('${key}','${dept.id}','${brand.id}','${p.id}','${v.replace(/'/g,"\\'")}','inStock',this.value)"
+                  style="width:72px">
+              </td>
+              <td>
+                <input type="number" min="0" value="${item.needed || 0}"
+                  onchange="updateOrderItem('${key}','${dept.id}','${brand.id}','${p.id}','${v.replace(/'/g,"\\'")}','needed',this.value)"
+                  style="width:72px">
+              </td>
+            </tr>
+          `;
+        });
+      });
+    });
+  }
+
+  const totalItems = order.items.filter(i => i.needed > 0).length;
+
+  return `
+    <div class="breadcrumb">
+      <a onclick="showPage('stores')">Stores</a>
+      <span class="breadcrumb-sep">/</span>
+      <a onclick="showPage('store','${store.id}')">${store.name}</a>
+      <span class="breadcrumb-sep">/</span>
+      <span>${order.name}</span>
+    </div>
+
+    <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+      <div>
+        <div class="page-title">${order.name}</div>
+        <div class="page-sub">${store.icon} ${store.name}</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-secondary" onclick="openModal('addOrderDept')">
+          ${icons.plus} Add Dept/Product
+        </button>
+        <button class="btn btn-green" onclick="finalizeOrder()">
+          ${icons.check} Submit Order
+        </button>
+      </div>
+    </div>
+
+    <div class="order-status">
+      <div class="order-status-info">
+        ${totalItems} product${totalItems!==1?'s':''} with quantity needed &bull; Select amounts below
+      </div>
+      <span class="badge badge-blue">${order.status || 'draft'}</span>
+    </div>
+
+    <div class="dept-tabs">
+      ${deptTabs}
+      <div class="dept-tab" onclick="openModal('addOrderDept')" style="border-style:dashed">
+        ${icons.plus} Add Dept
+      </div>
+    </div>
+
+    ${dept ? `
+      <div class="card">
+        <div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+          <strong>${dept.name}</strong>
+          <button class="btn btn-secondary btn-sm" onclick="openModal('addOrderProduct','${dept.id}')">
+            ${icons.plus} Add Product Here
+          </button>
+        </div>
+        <table class="product-table">
+          <thead>
+            <tr>
+              <th>Brand</th>
+              <th>Product</th>
+              <th>Variant</th>
+              <th>In Stock</th>
+              <th>Need to Buy</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${productRows || '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text3)">No products in this department.</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    ` : `<div class="empty"><p>Select a department tab above to fill in quantities.</p></div>`}
+  `;
+}
+
+// ============================================================
+// PAGE: PURCHASE MANAGER
+// ============================================================
+let pmFilter = { store: 'all', dept: 'all', search: '', showPurchased: true };
+
+function pagePM() {
+  // Gather all order items across all stores
+  let allItems = [];
+  DB.stores.forEach(store => {
+    store.orders.forEach(order => {
+      if (order.status !== 'submitted') return;
+      order.items.forEach(item => {
+        if (!item.needed || item.needed <= 0) return;
+        const dept = store.departments.find(d => d.id === item.deptId);
+        const brand = dept ? dept.brands.find(b => b.id === item.brandId) : null;
+        const product = brand ? brand.products.find(p => p.id === item.productId) : null;
+        allItems.push({
+          key: item.key,
+          storeName: store.name,
+          storeId: store.id,
+          storeIcon: store.icon,
+          deptName: dept ? dept.name : item.deptId,
+          deptId: item.deptId,
+          brandName: brand ? brand.name : item.brandId,
+          productName: product ? product.name : item.productId,
+          variant: item.variant,
+          inStock: item.inStock || 0,
+          needed: item.needed || 0,
+          orderId: order.id,
+        });
+      });
+    });
+  });
+
+  // Filters
+  const allStores = [...new Set(allItems.map(i => i.storeName))];
+  const allDepts = [...new Set(allItems.map(i => i.deptName))];
+
+  let filtered = allItems;
+  if (pmFilter.store !== 'all') filtered = filtered.filter(i => i.storeName === pmFilter.store);
+  if (pmFilter.dept !== 'all') filtered = filtered.filter(i => i.deptName === pmFilter.dept);
+  if (pmFilter.search) filtered = filtered.filter(i =>
+    i.productName.toLowerCase().includes(pmFilter.search.toLowerCase()) ||
+    i.brandName.toLowerCase().includes(pmFilter.search.toLowerCase()) ||
+    i.variant.toLowerCase().includes(pmFilter.search.toLowerCase())
+  );
+  if (!pmFilter.showPurchased) filtered = filtered.filter(i => !pmChecked[i.key]);
+
+  // Group by dept
+  const byDept = {};
+  filtered.forEach(item => {
+    if (!byDept[item.deptName]) byDept[item.deptName] = [];
+    byDept[item.deptName].push(item);
+  });
+
+  let tableRows = '';
+  Object.entries(byDept).forEach(([deptName, items]) => {
+    tableRows += `<tr class="pm-dept-row"><td colspan="6">📦 ${deptName}</td></tr>`;
+    items.forEach(item => {
+      const checked = pmChecked[item.key];
+      tableRows += `
+        <tr class="${checked ? 'purchased' : ''}">
+          <td>
+            <div class="checkbox-wrap" onclick="togglePurchased('${item.key}')">
+              <div class="custom-cb ${checked ? 'checked' : ''}"></div>
+            </div>
+          </td>
+          <td><strong>${item.productName}</strong><br><span style="font-size:11px;color:var(--text3)">${item.brandName} &bull; ${item.variant}</span></td>
+          <td><span class="qty-need">${item.needed}</span></td>
+          <td><span class="qty-stock ${item.inStock <= 2 ? 'badge badge-red' : ''}">${item.inStock}</span></td>
+          <td>${item.deptName}</td>
+          <td><span style="font-size:12px">${item.storeIcon} ${item.storeName}</span></td>
+        </tr>
+      `;
+    });
+  });
+
+  const checkedCount = filtered.filter(i => pmChecked[i.key]).length;
+
+  if (allItems.length === 0) {
+    return `
+      <div class="page-header">
+        <div class="page-title">Purchase Manager</div>
+        <div class="page-sub">Consolidated view of all items to purchase across stores.</div>
+      </div>
+      <div class="empty" style="padding:80px 20px">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <p style="font-size:16px;font-weight:600;color:var(--text2);margin-bottom:6px">No submitted orders yet</p>
+        <p>Go to a store, create an order, fill in quantities, and submit it.</p>
+        <button class="btn btn-primary" style="margin-top:16px" onclick="showPage('stores')">Go to Stores</button>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="page-header">
+      <div class="page-title">Purchase Manager</div>
+      <div class="page-sub">${filtered.length} items &bull; ${checkedCount} purchased &bull; ${filtered.length - checkedCount} remaining</div>
+    </div>
+
+    <div class="pm-filters">
+      <div class="search-wrap">
+        ${icons.search}
+        <input type="text" placeholder="Search products..." value="${pmFilter.search}" oninput="pmFilter.search=this.value;render()" style="width:200px">
+      </div>
+      <select onchange="pmFilter.store=this.value;render()" style="width:auto">
+        <option value="all" ${pmFilter.store==='all'?'selected':''}>All Stores</option>
+        ${allStores.map(s => `<option value="${s}" ${pmFilter.store===s?'selected':''}>${s}</option>`).join('')}
+      </select>
+      <select onchange="pmFilter.dept=this.value;render()" style="width:auto">
+        <option value="all" ${pmFilter.dept==='all'?'selected':''}>All Departments</option>
+        ${allDepts.map(d => `<option value="${d}" ${pmFilter.dept===d?'selected':''}>${d}</option>`).join('')}
+      </select>
+      <button class="btn ${pmFilter.showPurchased ? 'btn-secondary' : 'btn-primary'} btn-sm"
+        onclick="pmFilter.showPurchased=!pmFilter.showPurchased;render()">
+        ${pmFilter.showPurchased ? 'Hide' : 'Show'} Purchased
+      </button>
+      ${checkedCount > 0 ? `<button class="btn btn-danger btn-sm" onclick="clearPurchased()">Clear Checks</button>` : ''}
+    </div>
+
+    <div class="card" style="overflow:hidden">
+      <div style="overflow-x:auto">
+        <table class="pm-table">
+          <thead>
+            <tr>
+              <th style="width:40px"></th>
+              <th>Product</th>
+              <th>Need</th>
+              <th>In Stock</th>
+              <th>Department</th>
+              <th>Store</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${tableRows || '<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text3)">No items match your filters.</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function togglePurchased(key) {
+  pmChecked[key] = !pmChecked[key];
+  render();
+}
+
+function clearPurchased() {
+  pmChecked = {};
+  render();
+}
+
+// ============================================================
+// MODALS
+// ============================================================
+let modalState = {};
+
+function openModal(type, ...args) {
+  modalState = { type, args };
+  renderModal();
+}
+
+function closeModal() {
+  const el = document.getElementById('modal-overlay');
+  if (el) el.remove();
+}
+
+function renderModal() {
+  const existing = document.getElementById('modal-overlay');
+  if (existing) existing.remove();
+
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'modal-overlay';
+  overlay.onclick = (e) => { if (e.target === overlay) closeModal(); };
+
+  const { type, args } = modalState;
+  let html = '';
+
+  if (type === 'addStore') {
+    html = `
+      <div class="modal">
+        <div class="modal-header"><div class="modal-title">Add New Store</div><button class="btn btn-ghost" onclick="closeModal()">${icons.close}</button></div>
+        <div class="modal-body">
+          <div class="form-group"><label class="form-label">Store Name</label><input type="text" id="m-name" placeholder="e.g. Downtown Branch"></div>
+          <div class="form-group">
+            <label class="form-label">Icon</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              ${['🏪','🏬','🛒','🏢','🏭','🏨','🍺','🌿'].map(i=>`<span onclick="document.getElementById('m-icon-val').value='${i}';document.querySelectorAll('.icon-opt').forEach(e=>e.style.outline='none');this.style.outline='2px solid var(--accent)'" class="icon-opt" style="cursor:pointer;font-size:24px;padding:4px">${i}</span>`).join('')}
+            </div>
+            <input type="hidden" id="m-icon-val" value="🏪">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="addStore()">Add Store</button>
+        </div>
+      </div>`;
+  }
+  else if (type === 'editStore') {
+    const store = getStore(currentStoreId);
+    html = `
+      <div class="modal">
+        <div class="modal-header"><div class="modal-title">Edit Store</div><button class="btn btn-ghost" onclick="closeModal()">${icons.close}</button></div>
+        <div class="modal-body">
+          <div class="form-group"><label class="form-label">Store Name</label><input type="text" id="m-name" value="${store.name}"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-danger" onclick="deleteStore('${store.id}')">Delete Store</button>
+          <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="editStore()">Save</button>
+        </div>
+      </div>`;
+  }
+  else if (type === 'addDept') {
+    html = `
+      <div class="modal">
+        <div class="modal-header"><div class="modal-title">Add Department</div><button class="btn btn-ghost" onclick="closeModal()">${icons.close}</button></div>
+        <div class="modal-body">
+          <div class="form-group"><label class="form-label">Department Name</label><input type="text" id="m-name" placeholder="e.g. Dairy, Produce, Frozen"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="addDept()">Add</button>
+        </div>
+      </div>`;
+  }
+  else if (type === 'editDept') {
+    const store = getStore(currentStoreId);
+    const dept = getDept(store, args[0]);
+    html = `
+      <div class="modal">
+        <div class="modal-header"><div class="modal-title">Edit Department</div><button class="btn btn-ghost" onclick="closeModal()">${icons.close}</button></div>
+        <div class="modal-body">
+          <div class="form-group"><label class="form-label">Department Name</label><input type="text" id="m-name" value="${dept.name}"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="editDept('${dept.id}')">Save</button>
+        </div>
+      </div>`;
+  }
+  else if (type === 'addBrand') {
+    html = `
+      <div class="modal">
+        <div class="modal-header"><div class="modal-title">Add Brand / Product Type</div><button class="btn btn-ghost" onclick="closeModal()">${icons.close}</button></div>
+        <div class="modal-body">
+          <div class="form-group"><label class="form-label">Brand Name</label><input type="text" id="m-name" placeholder="e.g. Coca-Cola, Nestlé"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="addBrand('${args[0]}')">Add</button>
+        </div>
+      </div>`;
+  }
+  else if (type === 'editBrand') {
+    const store = getStore(currentStoreId);
+    const dept = getDept(store, args[0]);
+    const brand = getBrand(dept, args[1]);
+    html = `
+      <div class="modal">
+        <div class="modal-header"><div class="modal-title">Edit Brand</div><button class="btn btn-ghost" onclick="closeModal()">${icons.close}</button></div>
+        <div class="modal-body">
+          <div class="form-group"><label class="form-label">Brand Name</label><input type="text" id="m-name" value="${brand.name}"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="editBrand('${args[0]}','${args[1]}')">Save</button>
+        </div>
+      </div>`;
+  }
+  else if (type === 'addProduct') {
+    html = `
+      <div class="modal">
+        <div class="modal-header"><div class="modal-title">Add Product</div><button class="btn btn-ghost" onclick="closeModal()">${icons.close}</button></div>
+        <div class="modal-body">
+          <div class="form-group"><label class="form-label">Product Name</label><input type="text" id="m-name" placeholder="e.g. Orange Juice"></div>
+          <div class="form-group">
+            <label class="form-label">Variants / Flavors / Sizes</label>
+            <div style="display:flex;gap:8px;margin-bottom:8px">
+              <input type="text" id="m-variant" placeholder="e.g. 500ml, Red, Mint" style="flex:1">
+              <button class="btn btn-secondary btn-sm" onclick="addVariantChip()">Add</button>
+            </div>
+            <div id="variant-chips" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="addProduct('${args[0]}','${args[1]}')">Add Product</button>
+        </div>
+      </div>`;
+    modalState.variants = [];
+  }
+  else if (type === 'editProduct') {
+    const store = getStore(currentStoreId);
+    const dept = getDept(store, args[0]);
+    const brand = getBrand(dept, args[1]);
+    const product = brand.products.find(p => p.id === args[2]);
+    modalState.variants = [...product.variants];
+    const chips = product.variants.map((v,i) =>
+      `<span class="chip">${v} <span class="chip-del" onclick="removeVariantChip(${i})">✕</span></span>`
+    ).join('');
+    html = `
+      <div class="modal">
+        <div class="modal-header"><div class="modal-title">Edit Product</div><button class="btn btn-ghost" onclick="closeModal()">${icons.close}</button></div>
+        <div class="modal-body">
+          <div class="form-group"><label class="form-label">Product Name</label><input type="text" id="m-name" value="${product.name}"></div>
+          <div class="form-group">
+            <label class="form-label">Variants / Flavors / Sizes</label>
+            <div style="display:flex;gap:8px;margin-bottom:8px">
+              <input type="text" id="m-variant" placeholder="Add variant" style="flex:1">
+              <button class="btn btn-secondary btn-sm" onclick="addVariantChip()">Add</button>
+            </div>
+            <div id="variant-chips">${chips}</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="editProduct('${args[0]}','${args[1]}','${args[2]}')">Save</button>
+        </div>
+      </div>`;
+  }
+  else if (type === 'addOrderDept') {
+    const store = getStore(currentStoreId);
+    html = `
+      <div class="modal">
+        <div class="modal-header"><div class="modal-title">Add Department to Store</div><button class="btn btn-ghost" onclick="closeModal()">${icons.close}</button></div>
+        <div class="modal-body">
+          <p style="color:var(--text2);font-size:13px;margin-bottom:14px">This will add a new department to the store inventory and make it available for orders.</p>
+          <div class="form-group"><label class="form-label">Department Name</label><input type="text" id="m-name" placeholder="e.g. Health & Beauty"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="addDeptFromOrder()">Add Department</button>
+        </div>
+      </div>`;
+  }
+  else if (type === 'addOrderProduct') {
+    const store = getStore(currentStoreId);
+    const dept = getDept(store, args[0]);
+    const brandOpts = dept.brands.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+    html = `
+      <div class="modal">
+        <div class="modal-header"><div class="modal-title">Add Product to ${dept.name}</div><button class="btn btn-ghost" onclick="closeModal()">${icons.close}</button></div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">Brand</label>
+            <div style="display:flex;gap:8px">
+              <select id="m-brand" style="flex:1">
+                <option value="__new">+ Create New Brand</option>
+                ${brandOpts}
+              </select>
+            </div>
+          </div>
+          <div class="form-group"><label class="form-label">Brand Name (if creating new)</label><input type="text" id="m-brand-name" placeholder="Brand name"></div>
+          <div class="form-group"><label class="form-label">Product Name</label><input type="text" id="m-name" placeholder="Product name"></div>
+          <div class="form-group">
+            <label class="form-label">Variants</label>
+            <div style="display:flex;gap:8px;margin-bottom:8px">
+              <input type="text" id="m-variant" placeholder="e.g. 500ml, Red" style="flex:1">
+              <button class="btn btn-secondary btn-sm" onclick="addVariantChip()">Add</button>
+            </div>
+            <div id="variant-chips"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="addProductFromOrder('${args[0]}')">Add & Save</button>
+        </div>
+      </div>`;
+    modalState.variants = [];
+  }
+
+  overlay.innerHTML = html;
+  document.body.appendChild(overlay);
+
+  // Focus first input
+  setTimeout(() => {
+    const inp = overlay.querySelector('input[type="text"]');
+    if (inp) inp.focus();
+  }, 50);
+}
+
+// Variant chip helpers
+function addVariantChip() {
+  const inp = document.getElementById('m-variant');
+  const val = inp.value.trim();
+  if (!val) return;
+  modalState.variants = modalState.variants || [];
+  modalState.variants.push(val);
+  inp.value = '';
+  refreshVariantChips();
+}
+
+function removeVariantChip(idx) {
+  modalState.variants.splice(idx, 1);
+  refreshVariantChips();
+}
+
+function refreshVariantChips() {
+  const container = document.getElementById('variant-chips');
+  if (!container) return;
+  container.innerHTML = modalState.variants.map((v,i) =>
+    `<span class="chip">${v} <span class="chip-del" onclick="removeVariantChip(${i})">✕</span></span>`
+  ).join('');
+}
+
+// ============================================================
+// CRUD OPERATIONS
+// ============================================================
+function addStore() {
+  const name = document.getElementById('m-name').value.trim();
+  const icon = document.getElementById('m-icon-val').value;
+  if (!name) { toast('Please enter a store name'); return; }
+  DB.stores.push({ id: uid(), name, icon, departments: [], orders: [] });
+  save(); closeModal(); render(); toast('Store added!');
+}
+
+function editStore() {
+  const name = document.getElementById('m-name').value.trim();
+  if (!name) { toast('Please enter a name'); return; }
+  const store = getStore(currentStoreId);
+  store.name = name;
+  save(); closeModal(); render(); toast('Store updated!');
+}
+
+function deleteStore(id) {
+  if (!confirm('Delete this store and all its data?')) return;
+  DB.stores = DB.stores.filter(s => s.id !== id);
+  save(); closeModal(); showPage('stores'); toast('Store deleted');
+}
+
+function addDept() {
+  const name = document.getElementById('m-name').value.trim();
+  if (!name) { toast('Enter a department name'); return; }
+  const store = getStore(currentStoreId);
+  const newDept = { id: uid(), name, brands: [] };
+  store.departments.push(newDept);
+  activeDeptId = newDept.id;
+  save(); closeModal(); render(); toast('Department added!');
+}
+
+function editDept(deptId) {
+  const name = document.getElementById('m-name').value.trim();
+  if (!name) return;
+  const store = getStore(currentStoreId);
+  const dept = getDept(store, deptId);
+  dept.name = name;
+  save(); closeModal(); render(); toast('Department updated!');
+}
+
+function deleteDept(deptId) {
+  if (!confirm('Delete this department and all its products?')) return;
+  const store = getStore(currentStoreId);
+  store.departments = store.departments.filter(d => d.id !== deptId);
+  activeDeptId = store.departments[0] ? store.departments[0].id : null;
+  save(); render(); toast('Department deleted');
+}
+
+function addBrand(deptId) {
+  const name = document.getElementById('m-name').value.trim();
+  if (!name) { toast('Enter a brand name'); return; }
+  const store = getStore(currentStoreId);
+  const dept = getDept(store, deptId);
+  dept.brands.push({ id: uid(), name, products: [] });
+  save(); closeModal(); render(); toast('Brand added!');
+}
+
+function editBrand(deptId, brandId) {
+  const name = document.getElementById('m-name').value.trim();
+  if (!name) return;
+  const store = getStore(currentStoreId);
+  const dept = getDept(store, deptId);
+  const brand = getBrand(dept, brandId);
+  brand.name = name;
+  save(); closeModal(); render(); toast('Brand updated!');
+}
+
+function deleteBrand(deptId, brandId) {
+  if (!confirm('Delete this brand and all its products?')) return;
+  const store = getStore(currentStoreId);
+  const dept = getDept(store, deptId);
+  dept.brands = dept.brands.filter(b => b.id !== brandId);
+  save(); render(); toast('Brand deleted');
+}
+
+function addProduct(deptId, brandId) {
+  const name = document.getElementById('m-name').value.trim();
+  const variants = modalState.variants || [];
+  if (!name) { toast('Enter a product name'); return; }
+  if (variants.length === 0) { toast('Add at least one variant'); return; }
+  const store = getStore(currentStoreId);
+  const dept = getDept(store, deptId);
+  const brand = getBrand(dept, brandId);
+  brand.products.push({ id: uid(), name, variants });
+  save(); closeModal(); render(); toast('Product added!');
+}
+
+function editProduct(deptId, brandId, productId) {
+  const name = document.getElementById('m-name').value.trim();
+  const variants = modalState.variants || [];
+  if (!name || variants.length === 0) { toast('Fill all fields'); return; }
+  const store = getStore(currentStoreId);
+  const dept = getDept(store, deptId);
+  const brand = getBrand(dept, brandId);
+  const product = brand.products.find(p => p.id === productId);
+  product.name = name;
+  product.variants = variants;
+  save(); closeModal(); render(); toast('Product updated!');
+}
+
+function deleteProduct(deptId, brandId, productId) {
+  if (!confirm('Delete this product?')) return;
+  const store = getStore(currentStoreId);
+  const dept = getDept(store, deptId);
+  const brand = getBrand(dept, brandId);
+  brand.products = brand.products.filter(p => p.id !== productId);
+  save(); render(); toast('Product deleted');
+}
+
+function createOrder() {
+  const store = getStore(currentStoreId);
+  const now = new Date();
+  const name = `Order - ${now.toLocaleDateString('en-US', {month:'short', day:'numeric'})}`;
+  const order = { id: uid(), name, created: now.toISOString(), status: 'draft', items: [] };
+  store.orders.push(order);
+  orderActiveDept = store.departments[0] ? store.departments[0].id : null;
+  save();
+  showPage('order', currentStoreId, order.id);
+}
+
+function updateOrderItem(key, deptId, brandId, productId, variant, field, value) {
+  const store = getStore(currentStoreId);
+  const order = getOrder(store, currentOrderId);
+  let item = order.items.find(i => i.key === key);
+  if (!item) {
+    item = { key, deptId, brandId, productId, variant, inStock: 0, needed: 0 };
+    order.items.push(item);
+  }
+  item[field] = parseInt(value) || 0;
+  save();
+}
+
+function finalizeOrder() {
+  const store = getStore(currentStoreId);
+  const order = getOrder(store, currentOrderId);
+  order.status = 'submitted';
+  save();
+  toast('Order submitted! View in Purchase Manager.');
+  setTimeout(() => showPage('pm'), 1000);
+}
+
+function addDeptFromOrder() {
+  const name = document.getElementById('m-name').value.trim();
+  if (!name) { toast('Enter a name'); return; }
+  const store = getStore(currentStoreId);
+  const newDept = { id: uid(), name, brands: [] };
+  store.departments.push(newDept);
+  orderActiveDept = newDept.id;
+  save(); closeModal(); render(); toast('Department added!');
+}
+
+function addProductFromOrder(deptId) {
+  const store = getStore(currentStoreId);
+  const dept = getDept(store, deptId);
+  const brandSel = document.getElementById('m-brand');
+  const brandNameInp = document.getElementById('m-brand-name');
+  const productName = document.getElementById('m-name').value.trim();
+  const variants = modalState.variants || [];
+
+  if (!productName) { toast('Enter product name'); return; }
+  if (variants.length === 0) { toast('Add at least one variant'); return; }
+
+  let brand;
+  if (brandSel.value === '__new') {
+    const bn = brandNameInp.value.trim();
+    if (!bn) { toast('Enter brand name'); return; }
+    brand = { id: uid(), name: bn, products: [] };
+    dept.brands.push(brand);
+  } else {
+    brand = getBrand(dept, brandSel.value);
+  }
+  brand.products.push({ id: uid(), name: productName, variants });
+  save(); closeModal(); render(); toast('Product added and saved!');
+}
+
+// ============================================================
+// ATTACH HANDLERS
+// ============================================================
+function attachHandlers() {
+  // Enter key on modals
+  document.addEventListener('keydown', function handler(e) {
+    if (e.key === 'Escape') closeModal();
+    document.removeEventListener('keydown', handler);
+  });
+}
+
+// ============================================================
+// INIT
+// ============================================================
+render();
+</script>
+</body>
+</html>
